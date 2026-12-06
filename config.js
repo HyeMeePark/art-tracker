@@ -1,10 +1,8 @@
-// Firebase 콘솔 → 프로젝트 설정 → 내 앱(웹) → "SDK 설정 및 구성"의 firebaseConfig 값을 아래에 붙여 넣으세요.
-// 비워 두면 각자 브라우저에만 저장되는 개인 모드로 동작해요.
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyB1OyZtlCKfi2LJtrFQ27ip7tpR_ny2Dew",
+  authDomain: "art-tracker-7e762.firebaseapp.com",
+  projectId: "art-tracker-7e762",
+  storageBucket: "art-tracker-7e762.firebasestorage.app",
+  messagingSenderId: "783131629845",
+  appId: "1:783131629845:web:f16606e6a225c85fed711c"
 };
