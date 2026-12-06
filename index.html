@@ -62,7 +62,8 @@ main{display:flex;flex-direction:column}
 .sum strong{font-size:22px;font-weight:700;white-space:nowrap}
 .prog{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--soft);margin-top:8px}
 .prog span{transition:width .4s}
-@media(max-width:860px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum>div:first-child{grid-column:1/-1}.top,.bar{padding-inline:16px}.sum>div{padding-left:16px!important}.srch{width:100%;margin:0}}
+.sum.noface{grid-template-columns:2fr repeat(3,minmax(0,1fr))}
+@media(max-width:860px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum>div:first-child{grid-column:1/-1}.sum.noface{grid-template-columns:repeat(3,minmax(0,1fr))}.top,.bar{padding-inline:16px}.sum>div{padding-left:16px!important}.srch{width:100%;margin:0}}
 </style>
 <header class="top">
   <div class="ttl"><div class="ico">3D</div><h1>3D 아트 작업 진척도</h1></div>
@@ -86,7 +87,7 @@ main{display:flex;flex-direction:column}
 .area{font-size:12px;color:#14625c;background:#c9ece9;border-radius:4px;padding:2px 6px;white-space:nowrap}
 @media(max-width:860px){.subbar{padding-inline:12px}}
 </style>
-<div class="subbar" id="subbar" hidden aria-label="프랍 사용처"></div>
+<div class="subbar" id="subbar" hidden aria-label="사용처"></div>
 <section class="sum" aria-label="요약">
   <div><small id="sLbl">전체 진척도</small><strong id="sPct">0%</strong> <span id="sTxt" style="color:var(--mut)"></span>
     <div class="prog"><span id="pDone" style="background:#5da283"></span><span id="pDoing" style="background:#f1bd6c"></span></div></div>
@@ -99,8 +100,8 @@ main{display:flex;flex-direction:column}
 <style>
 .wrap{padding:8px 28px 60px}
 .hd,.row{display:grid;grid-template-columns:minmax(220px,3fr) 100px 110px 130px 150px 90px 150px 96px 104px 64px;align-items:center}
-.nofc .hd,.nofc .row{grid-template-columns:minmax(220px,3fr) 110px 120px 170px 104px 110px 70px}
-.nofc .c-face,.nofc .c-tex,.nofc .c-area{display:none}
+.nofc .hd,.nofc .row{grid-template-columns:minmax(220px,3fr) 110px 120px 130px 170px 104px 110px 70px}
+.nofc .c-face,.nofc .c-tex{display:none}
 .noarea .c-area{display:none}
 .noarea .hd,.noarea .row{grid-template-columns:minmax(220px,3fr) 100px 110px 150px 90px 150px 96px 104px 64px}
 .pc{display:flex;flex-direction:column;gap:3px}
@@ -139,7 +140,7 @@ main{display:flex;flex-direction:column}
 .addrow:hover{background:var(--hov);color:var(--ink)}
 .empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:8px;margin-top:20px}
 .tbl{overflow-x:auto}
-.tbl>.inner{min-width:1240px}.noarea.tbl>.inner{min-width:1110px}.nofc.tbl>.inner{min-width:900px}
+.tbl>.inner{min-width:1240px}.noarea.tbl>.inner{min-width:1110px}.nofc.tbl>.inner{min-width:1030px}
 @media(max-width:860px){.wrap{padding-inline:12px}.tbl>.inner{min-width:0}.hd{display:none}
  .row,.nofc .row,.noarea .row{grid-template-columns:minmax(0,1fr) 160px;padding:10px 6px;gap:2px 10px;border-radius:8px;margin-bottom:6px;border:1px solid var(--line)}
  .row>div{display:none;border:0;padding:2px 4px}.row>.nm{display:flex;grid-column:1/-1}.row>.c-as,.row>.c-pr{display:block}

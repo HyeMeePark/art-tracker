@@ -1,7 +1,7 @@
 {
 const TYPES={prop:'프랍',anim:'애니메이션',vfx:'VFX'};
 const STAT={todo:'미진행',doing:'진행 중',done:'작업 완료'};
-const AREAS=['카르타 지하 수로','변방 유적','허브','잿빛 안식처','튜토리얼','제라켓의 방','폐쇄된 피난처','메인 퀘스트','서브 퀘스트'];
+const AREAS=['카르타 지하 수로','변방 유적','허브','잿빛 안식처','튜토리얼','제라켓의 방','폐쇄된 피난처','메인 퀘스트','서브 퀘스트','기타'];
 const TEX={todo:'텍스처 미진행',doing:'텍스처 진행 중',done:'텍스처 완료'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,7 +17,7 @@ const pctOf=t=>t.status==='done'?100:Math.max(0,Math.min(100,+t.pct||0));
 const texPctOf=t=>t.texStatus==='done'?100:Math.max(0,Math.min(100,+t.texPct||0));
 const isProp=t=>t.type==='prop';
 const showFace=()=>filt==='all'||filt==='prop';
-const inScope=t=>(filt==='all'||t.type===filt)&&(filt!=='prop'||!area||(area==='_none'?!t.area:t.area===area));
+const inScope=t=>(filt==='all'||t.type===filt)&&(!area||(area==='_none'?!t.area:t.area===area));
 const okData=d=>typeof d==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(d)?d:'';
 function imgSrc(x){
   if(!x)return'';if(x.data)return okData(x.data);
@@ -47,7 +47,7 @@ function saveLocal(){try{localStorage.setItem('art-tasks',JSON.stringify(tasks))
 function newTask(status='todo'){
   if(draft)discard();
   const id='t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  draft={id,name:'',assignee:'',type:filt==='all'?'prop':filt,area:filt==='prop'&&area&&area!=='_none'?area:'',status,pct:status==='done'?100:0,verts:0,texStatus:'todo',texPct:0,gd:false,gdLink:'',due:'',note:'',images:[],feedback:[],created:Date.now(),order:Date.now()};
+  draft={id,name:'',assignee:'',type:filt==='all'?'prop':filt,area:area&&area!=='_none'?area:'',status,pct:status==='done'?100:0,verts:0,texStatus:'todo',texPct:0,gd:false,gdLink:'',due:'',note:'',images:[],feedback:[],created:Date.now(),order:Date.now()};
   openPane(id,true);
 }
 function discard(){
@@ -85,23 +85,21 @@ function visible(){
 function summary(){
   const T=tasks.filter(inScope),n=T.length,c=k=>T.filter(t=>t.status===k).length,d=c('done'),g=c('doing');
   const avg=n?Math.round(T.reduce((s,t)=>s+pctOf(t),0)/n):0;
-  $('#sLbl').textContent=(filt==='all'?'전체':TYPES[filt]+(filt==='prop'&&area?' · '+(area==='_none'?'사용처 미지정':area):''))+' 진척도 (평균)';
+  $('#sLbl').textContent=(filt==='all'?'전체':TYPES[filt])+(area?' · '+(area==='_none'?'사용처 미지정':area):'')+' 진척도 (평균)';
   $('#sPct').textContent=avg+'%';
   $('#sTxt').textContent=d+' / '+n+' 완료';
   $('#pDone').style.width=(n?d/n*100:0)+'%';$('#pDoing').style.width=(n?g/n*100:0)+'%';
   $('#sTodo').textContent=c('todo');$('#sDoing').textContent=g;
   $('#sGd').textContent=T.filter(t=>t.gd).length+'/'+n;
   $('#sVerts').textContent=T.filter(isProp).reduce((s,t)=>s+(+t.verts||0),0).toLocaleString('ko-KR');
-  $('#sFaceBox').style.display=showFace()?'':'none';
-  const cnt=f=>tasks.filter(f).length,P=tasks.filter(isProp);
+  $('#sFaceBox').style.display=showFace()?'':'none';$('.sum').classList.toggle('noface',!showFace());
+  const ofType=k=>tasks.filter(t=>k==='all'||t.type===k);
   const nav=(lbl,n,on,attr,cls='')=>`<button class="nav${cls}${on?' on':''}" ${attr}>${lbl} <b>${n}</b></button>`;
-  $('#sideNav').innerHTML=nav('작업 진척도',tasks.length,filt==='all','data-f="all"')+'<h4>종류</h4>'+
-    nav('프랍',P.length,filt==='prop'&&!area,'data-f="prop"')+
-    AREAS.map(a=>nav(esc(a),P.filter(t=>t.area===a).length,filt==='prop'&&area===a,`data-area="${esc(a)}"`,' sub')).join('')+
-    nav('애니메이션',cnt(t=>t.type==='anim'),filt==='anim','data-f="anim"')+nav('VFX',cnt(t=>t.type==='vfx'),filt==='vfx','data-f="vfx"');
-  const sb=$('#subbar');sb.hidden=filt!=='prop';
-  if(filt==='prop'){const none=P.filter(t=>!t.area).length;
-    sb.innerHTML=`<button class="chip${!area?' on':''}" data-area="">전체<b>${P.length}</b></button>`+AREAS.map(a=>`<button class="chip${area===a?' on':''}" data-area="${esc(a)}">${esc(a)}<b>${P.filter(t=>t.area===a).length}</b></button>`).join('')+(none?`<button class="chip${area==='_none'?' on':''}" data-area="_none">사용처 미지정<b>${none}</b></button>`:'');}
+  const subs=k=>filt===k?AREAS.map(a=>nav(esc(a),ofType(k).filter(t=>t.area===a).length,area===a,`data-area="${esc(a)}"`,' sub')).join(''):'';
+  $('#sideNav').innerHTML=nav('작업 진척도',tasks.length,filt==='all'&&!area,'data-f="all"')+subs('all')+'<h4>종류</h4>'+
+    ['prop','anim','vfx'].map(k=>nav(TYPES[k],ofType(k).length,filt===k&&!area,`data-f="${k}"`)+subs(k)).join('');
+  const sb=$('#subbar'),S=ofType(filt),none=S.filter(t=>!t.area).length;sb.hidden=false;
+  sb.innerHTML=`<button class="chip${!area?' on':''}" data-area="">전체<b>${S.length}</b></button>`+AREAS.map(a=>`<button class="chip${area===a?' on':''}" data-area="${esc(a)}">${esc(a)}<b>${S.filter(t=>t.area===a).length}</b></button>`).join('')+(none?`<button class="chip${area==='_none'?' on':''}" data-area="_none">사용처 미지정<b>${none}</b></button>`:'');
   document.querySelectorAll('.bar [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filt));
 }
 const areaSel=t=>{const o=[...AREAS];if(t.area&&!o.includes(t.area))o.push(t.area);return `<select class="cell-in" data-k="area" data-id="${esc(t.id)}" aria-label="사용처"><option value="">사용처 선택</option>${o.map(a=>`<option${t.area===a?' selected':''}>${esc(a)}</option>`).join('')}</select>`};
@@ -113,7 +111,7 @@ const pcell=(t,sk,pk,map,p)=>`<div class="pc">${sel(t,sk,map,'s-',map===TEX?'텍
 function renderList(){
   const v=visible(),lv=$('#listView');
   if(!tasks.length){lv.innerHTML=`<div class="empty">아직 등록된 작업이 없어요.<br><br><button class="btn" data-add="todo">+ 첫 작업 추가</button></div>`;return}
-  let h=`<div class="tbl${showFace()?'':' nofc'}${filt==='prop'&&area&&area!=='_none'?' noarea':''}"><div class="inner"><div class="hd"><div>작업 이름</div><div>담당자</div><div>종류</div><div class="c-area">사용처</div><div>진행도</div><div class="num c-face">면 수</div><div class="c-tex">텍스처</div><div>구드 업로드</div><div>마감일</div><div>피드백</div></div>`;
+  let h=`<div class="tbl${showFace()?'':' nofc'}"><div class="inner"><div class="hd"><div>작업 이름</div><div>담당자</div><div>종류</div><div class="c-area">사용처</div><div>진행도</div><div class="num c-face">면 수</div><div class="c-tex">텍스처</div><div>구드 업로드</div><div>마감일</div><div>피드백</div></div>`;
   for(const s of Object.keys(STAT)){
     const rs=v.filter(t=>t.status===s);
     h+=`<div class="sec${shut[s]?' shut':''}"><button class="sech" data-sec="${s}"><span class="car">▾</span>${STAT[s]} <em>${rs.length}</em></button><div class="rows">`;
@@ -121,7 +119,7 @@ function renderList(){
       <div class="nm"><button class="chk${t.status==='done'?' on':''}" data-chk="${esc(t.id)}" aria-label="완료 표시">✓</button>${im?`<img class="th" src="${esc(im)}" alt="" data-open="${esc(t.id)}">`:''}<button class="nmt" data-open="${esc(t.id)}">${esc(t.name)}</button></div>
       <div class="c-as"><button class="nmt asn" data-open="${esc(t.id)}">${esc(t.assignee)||'—'}</button></div>
       <div>${typeSel(t)}</div>
-      <div class="c-area">${isProp(t)?areaSel(t):'<div class="na">—</div>'}</div>
+      <div class="c-area">${areaSel(t)}</div>
       <div class="c-pr">${pcell(t,'status','pct',STAT,pctOf(t))}</div>
       <div class="c-face">${isProp(t)?`<input class="cell-in num" type="number" min="0" step="1" data-k="verts" data-id="${esc(t.id)}" value="${+t.verts||0}" aria-label="면 수">`:'<div class="na">—</div>'}</div>
       <div class="c-tex">${isProp(t)?pcell(t,'texStatus','texPct',TEX,texPctOf(t)):'<div class="na">—</div>'}</div>
@@ -139,7 +137,7 @@ function renderBoard(){
     ${im?`<img class="cover" src="${esc(im)}" alt="" draggable="false">`:''}
     <div class="cn"><span class="chk${t.status==='done'?' on':''}" style="pointer-events:none">✓</span>${esc(t.name)}</div>
     <div class="pcr" style="margin-bottom:8px"><div class="mb"><span style="width:${p}%"></span></div>${p}%</div>
-    <div class="tags"><span class="tag t-${esc(t.type)}">${TYPES[t.type]||''}</span>${isProp(t)&&t.area?`<span class="area">${esc(t.area)}</span>`:''}${isProp(t)?`<span class="tag s-${esc(t.texStatus||'todo')}">텍스처 ${texPctOf(t)}%</span>`:''}${t.gd?'<span class="tag" style="background:#d6e6fb;color:#1c4f9a">구드 ✓</span>':''}${isProp(t)?`<span>${(+t.verts||0).toLocaleString('ko-KR')}면</span>`:''}${t.due?`<span>· ${fmtDue(t.due)}</span>`:''}${(t.feedback||[]).length?`<span>· 💬 ${t.feedback.length}</span>`:''}</div>
+    <div class="tags"><span class="tag t-${esc(t.type)}">${TYPES[t.type]||''}</span>${t.area?`<span class="area">${esc(t.area)}</span>`:''}${isProp(t)?`<span class="tag s-${esc(t.texStatus||'todo')}">텍스처 ${texPctOf(t)}%</span>`:''}${t.gd?'<span class="tag" style="background:#d6e6fb;color:#1c4f9a">구드 ✓</span>':''}${isProp(t)?`<span>${(+t.verts||0).toLocaleString('ko-KR')}면</span>`:''}${t.due?`<span>· ${fmtDue(t.due)}</span>`:''}${(t.feedback||[]).length?`<span>· 💬 ${t.feedback.length}</span>`:''}</div>
     ${t.assignee?`<div class="tags" style="margin-top:8px"><span class="av" style="width:22px;height:22px;font-size:11px">${esc(t.assignee.slice(0,1))}</span>${esc(t.assignee)}</div>`:''}</div>`}).join('')}<button class="addrow" style="padding:8px" data-add="${s}">+ 작업 추가</button></div>`}).join('');
 }
 
@@ -167,8 +165,8 @@ function renderPane(){
    <label>종류</label><div>${typeSel(t)}</div>
    <label>진행도</label><div>${sel(t,'status',STAT,'s-','진행도')}</div>
    <label for="fP">진행률</label>${rng(t,'pct',pctOf(t),'fP')}
-   ${P?`<label for="fAr">사용처</label>${areaSel(t).replace('class="cell-in"','id="fAr"')}
-   <label for="fV">면 수</label><input id="fV" type="number" min="0" data-k="verts" data-id="${esc(t.id)}" value="${+t.verts||0}">
+   <label for="fAr">사용처</label>${areaSel(t).replace('class="cell-in"','id="fAr"')}
+   ${P?`<label for="fV">면 수</label><input id="fV" type="number" min="0" data-k="verts" data-id="${esc(t.id)}" value="${+t.verts||0}">
    <label>텍스처</label><div>${sel(t,'texStatus',TEX,'s-','텍스처 진행도')}</div>
    <label for="fT">텍스처 진행률</label>${rng(t,'texPct',texPctOf(t),'fT')}`:''}
    <label for="fD">마감일</label><input id="fD" type="date" data-k="due" data-id="${esc(t.id)}" value="${esc(t.due)}">
@@ -234,7 +232,7 @@ document.addEventListener('click',e=>{
   if(g.id==='pSaveEdit'){const t=get(openId);if(t){let ch=false;document.querySelectorAll('#pane [data-k]').forEach(el=>{if(setField(t,el.dataset.k,el.value))ch=true});if(ch)save(t)}closePane();toast('수정 내용을 저장했어요')}
   else if(g.id==='dSave')register();
   else if(g.id==='pClose2')closePane();
-  else if(g.dataset.area!==undefined){filt='prop';area=g.dataset.area;render()}
+  else if(g.dataset.area!==undefined){area=g.dataset.area;render()}
   else if(g.dataset.zoom){$('#lbImg').src=g.dataset.zoom;$('#lb').classList.add('on')}
   else if(g.id==='lb')g.classList.remove('on');
   else if(g.dataset.imdel){const t=get(openId),i=+g.dataset.imdel,x=t.images[i];t.images=t.images.filter((_,j)=>j!==i);save(t);dropImgs([x])}
