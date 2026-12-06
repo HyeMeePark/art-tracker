@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 작업 목록: 사이트 주소를 아는 사람은 누구나 읽고 쓸 수 있어요.
+    match /tasks/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.name is string
+                            && request.resource.data.size() < 40;
+      allow delete: if true;
+    }
+    // 진행 이미지: 문서 하나에 압축된 이미지 한 장 (약 1MB 미만)
+    match /images/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.data is string
+                            && request.resource.data.data.size() < 1000000;
+      allow delete: if true;
+    }
+    // 그 밖의 경로는 모두 막아요.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
